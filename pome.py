@@ -23,7 +23,7 @@ import sys
 import time
 import unicodedata
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 CONFIG_DIR = os.path.expanduser("~/.config/pome")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 
