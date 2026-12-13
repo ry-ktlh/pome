@@ -17,6 +17,7 @@ import datetime
 import json
 import locale
 import os
+import stat
 import subprocess
 import sys
 import time
@@ -343,10 +344,19 @@ class Editor:
             self.flash_msg("cp932にない文字があるためUTF-8で保存しました", 4)
         try:
             tmp = path + ".pome~"
+            try:
+                mode = stat.S_IMODE(os.stat(path).st_mode)
+            except OSError:
+                mode = None
             with open(tmp, "wb") as f:
                 f.write(data)
                 f.flush()
                 os.fsync(f.fileno())
+            if mode is not None:
+                try:
+                    os.chmod(tmp, mode)
+                except OSError:
+                    pass
             os.replace(tmp, path)
         except OSError as e:
             self.msgbox("保存エラー", [str(e)])
@@ -1522,8 +1532,8 @@ class Editor:
     def handle(self, k):
         if isinstance(k, str):
             if k == "\x1b":
-                if self.pending_key() is not None:
-                    return  # Alt+何か は無視
+                if not self.is_bare_esc():
+                    return  # Alt+何か や未解釈のエスケープシーケンスは無視
                 if self.anchor is not None:
                     self.anchor = None
                 else:
